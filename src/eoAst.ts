@@ -291,10 +291,22 @@ export class EoAst {
         const last = lines.length - 1;
         return Range.create(
             start.line - 1,
-            start.column,
+            EoAst.utf16Column(start),
             stop.line - 1 + last,
-            (last === 0 ? stop.column : 0) + lines[last].length
+            (last === 0 ? EoAst.utf16Column(stop) : 0) + lines[last].length
         );
+    }
+
+    /**
+     * Converts the ANTLR code-point column to an LSP UTF-16 column.
+     * @param token - Token whose column is being converted
+     * @returns The length in UTF-16 units of the source preceding the token on its line
+     */
+    private static utf16Column(token: Token): number {
+        const input = token.getInputStream?.();
+        return input && token.column > 0 && token.start >= token.column
+            ? input.getText(token.start - token.column, token.start - 1).length
+            : token.column;
     }
 
     /**

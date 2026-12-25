@@ -111,7 +111,13 @@ function antlrErrors(input: string): ParserError[] {
     processor.parser.removeErrorListeners();
     processor.parser.addErrorListener(listener);
     processor.parser.program();
-    return lexical.errors.concat(listener.errors);
+    // ANTLR's columns count code points, while LSP defaults to UTF-16 units.
+    const lines = input.split("\n");
+    return lexical.errors.concat(listener.errors).map(error => {
+        const prefix = Array.from(lines[error.line - 1] || "").slice(0, error.column);
+        const column = error.column + prefix.join("").length - prefix.length;
+        return new ParserError(error.line, column, error.msg);
+    });
 }
 
 /**
