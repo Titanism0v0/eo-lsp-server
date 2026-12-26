@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp -R Makefile Eo.g4 package.json tsconfig.json src "$work/"
+cp -pR Makefile Eo.g4 package.json tsconfig.json antlr4 src "$work/"
 ln -s "$PWD/node_modules" "$work/node_modules"
 cd "$work"
 make build

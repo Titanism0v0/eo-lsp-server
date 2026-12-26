@@ -49,6 +49,7 @@ src/parser: Eo.g4 antlr4 Makefile
 
 test: build
 	npx jest --coverage
+	bash test/incremental.sh
 
 lint:
 	npx eslint src
